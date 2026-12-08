@@ -1,6 +1,6 @@
 # LDP Agent Server e EventBus agentico
 
-Il piano di controllo per i modelli è la libreria `synapse::bus` in `include/synapse`. Il protocollo aperto LDP sposta i byte; questo bus sposta intenzioni, approvazioni e ricevute. La descrizione e le regole di sviluppo sono in `doc/SYNAPSEMFT_EVENTBUS_AGENTICO.md` e `doc/LDP_CPP_REGOLE_SVILUPPO.md`.
+Il piano di controllo per i modelli è la libreria `synapse::bus` in `include/synapse`. Il protocollo aperto LDP sposta i byte; questo bus sposta intenzioni, approvazioni e ricevute.
 
 ```bat
 build_bus.bat
