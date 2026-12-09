@@ -1,7 +1,9 @@
-# SynapseMFT
+# SynapseMFT - SECURE POST QUANTUM FILE TRANSFER CORE LIB
+
 Post Quantum and Secure Protocol (LDP) for Managed File Transfer MFT, one on the most secure and faster protocol, 
-Cross platform and native C++ implementation real time. 
-Use SDK to develop with this new protocol and see our tools on www.ctronik.com
-Enjoy! 
+Cross platform (Windows-Linux-MacOsx) and native C++ implementation real time. 
+Read the Readme.md file under LDP folder for details.
+
+Enjoy to try this library and use SDK to develop with this new protocol, Enjoy with new CyberSecurity ERA!
 
 CTronik Studio www.ctronik.com (ctronikstudio@gmail.com)
