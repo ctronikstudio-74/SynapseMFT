@@ -2,39 +2,38 @@
 
 LDP is a secure file-transfer protocol. This folder is the protocol and the session engine. Gateway, virtual desktops, and the Synapse governance suite are separate commercial products.
 
-LDP è un protocollo di trasferimento file. Questa cartella è il componente da adottare e da pubblicare come progetto open source a sé. Il resto della suite Synapse resta software commerciale.
 
-## Cosa c’è qui
+## What's Here 
+The supported protocol is called **LDP-1**. The code files are `LDP1Session.h`, `LDP1Session.cpp`, and the folder `pq/`. The static library is called `ldp1`. 
 
-Il protocollo supportato si chiama **LDP-1**. Il codice è `LDP1Session.h`, `LDP1Session.cpp` e la cartella `pq/`. La libreria statica si chiama `ldp1`.
-
-Due profili:
-
-| Profilo | Scambio chiavi | Identità | Dati |
+There are two profiles: 
+| Profile | Key Exchange | Identity | Data |
 | --- | --- | --- | --- |
-| `Classic` | X25519 | nessuna firma | XChaCha20-Poly1305 |
-| `HybridPq1` | X25519 e ML-KEM-768 | ML-DSA-65, chiavi fissate prima dell’handshake | XChaCha20-Poly1305 |
+| `Classic` | X25519 | no signature | XChaCha20-Poly1305 |
+| `HybridPq1` | X25519 and ML-KEM-768 | ML-DSA-65, keys fixed before handshake | XChaCha20-Poly1305 
 
-ML-KEM-768 segue FIPS 203, ML-DSA-65 segue FIPS 204, tramite `mlkem-native` e `mldsa-native` ai commit in `pq/README.md`. Sono gli algoritmi di quegli standard. Questa build non è un modulo certificato CMVP e non è «validata FIPS 140».
+POST QUANTUM 
+ML-KEM-768 follows FIPS 203, ML-DSA-65 follows FIPS 204, via `mlkem-native` and `mldsa-native` at commits in `pq/README.md`. These are the algorithms of those standards. This build is not a CMVP certified module and is not “FIPS 140 validated.” 
 
-Sul filo ogni datagramma inizia con 8 byte: magic `LDP1`, versione 1.0, flag (bit 0 = profilo ibrido), tipo. Poi nonce da 24 byte, campi in chiaro, ciphertext. Numeri interi in network byte order. C’è un solo autenticatore, quello dell’AEAD. HKDF è SHA-256, etichette `ldp1-client-tx` e `ldp1-server-tx`.
+On the wire, each datagram starts with 8 bytes: magic `LDP1`, version 1.0, flags (bit 0 = hybrid profile), type. Then a 24-byte nonce, plaintext fields, ciphertext. Integers are in network byte order. There is only one authenticator, that of the AEAD. HKDF uses SHA-256, labels `ldp1-client-tx` and `ldp1-server-tx`.
 
-| Tipo | Nome | Ruolo |
+
+| Type | Name | Role |
 | --- | --- | --- |
-| 1 | ClientHello | chiave X25519; nel profilo ibrido anche la chiave di incapsulamento ML-KEM |
-| 2 | ServerHello | chiave X25519; nel profilo ibrido ciphertext ML-KEM e firma del server |
-| 3 | Data | chunk di file, finestra 8 |
-| 4 | Ack | base cumulativa e bitmap da 64 bit |
-| 5 | Rekey | nuova chiave da 32 byte, cifrata con la chiave precedente, attivata a un sequence concordato |
-| 6 | Close | hash SHA-256 del file, in chiaro e dentro l’AEAD |
-| 7 | ClientAuth | solo profilo ibrido: firma del client sull’intero ServerHello |
-| 8 | RekeyAck | il sender usa la chiave nuova solo dopo questo messaggio |
+| 1 | ClientHello | X25519 key; in the hybrid profile also the ML-KEM encapsulation key |
+| 2 | ServerHello | X25519 key; in the hybrid profile ML-KEM ciphertext and server signature |
+| 3 | Data | file chunk, window 8 |
+| 4 | Ack | cumulative base and 64-bit bitmap |
+| 5 | Rekey | new 32-byte key, encrypted with the previous key, activated at an agreed sequence |
+| 6 | Close | SHA-256 hash of the file, in clear text and inside the AEAD |
+| 7 | ClientAuth | hybrid profile only: client signature on the entire ServerHello |
+| 8 | RekeyAck | the sender uses the new key only after this message |
 
-Nel profilo ibrido le chiavi pubbliche non viaggiano nell’handshake. Si fissano con `set_identity` prima di `handshake`: chiave segreta del nodo locale, chiave pubblica del peer già nota. I contesti di firma sono `ldp1-server-hello`, `ldp1-client-auth` e `ldp1-close`. La sessione parte dopo la verifica delle due firme. L’hash di transcript è SHA-256 di ClientHello, ServerHello e ClientAuth. Il Close ibrido firma `hash del file || hash di transcript`.
+In the hybrid profile, public keys do not travel during the handshake. They are set with `set_identity` before `handshake`: local node secret key, peer public key already known. The signing contexts are `ldp1-server-hello`, `ldp1-client-auth` and `ldp1-close`. The session starts after verifying both signatures. The transcript hash is the SHA-256 of ClientHello, ServerHello, and ClientAuth. The hybrid Close signs `file hash || transcript hash`.
 
-Il trasporto è un’interfaccia. Chi adotta il componente implementa `Ldp1Transport::send` e `recv`. Il test usa una coda in memoria e scarta alcuni datagrammi Data per esercitare ritrasmissione e rekey. Un socket UDP non è ancora nel motore.
+The transport is an interface. Whoever adopts the component implements `Ldp1Transport::send` and `recv`. The test uses an in-memory queue and drops some Data datagrams to exercise retransmission and rekeying. A UDP socket isn’t in the engine yet.
 
-## Come si usa
+## How to use it
 
 ```cpp
 class UdpTransport : public Ldp1Transport {
@@ -50,27 +49,27 @@ session.handshake();
 session.send_all(file_bytes, 16 * 1024, 1000);
 ```
 
-Il lato server usa `Role::Server`, la propria chiave segreta e la chiave pubblica del client, poi `receive_all`. `rekey_every` è il numero di chunk dopo il quale il sender propone una chiave nuova. Il valore `0` non fa rekey.
+The server side uses `Role::Server`, its own secret key, and the client's public key, then `receive_all`. `rekey_every` is the number of chunks after which the sender proposes a new key. The value `0` means no rekeying.
 
-Un esempio completo di due sessioni, perdita e identità è `tests/test_ldp1.cpp`.
+A complete example of two sessions, loss, and identity is `tests/test_ldp1.cpp`.
 
 ## Build
 
-Dipendenze, nella cartella `vendor/` del repository:
+Dependencies, in the `vendor/` folder of the repository:
 
 - libsodium 1.0.20, DLL MSVC x64 (non definire `SODIUM_STATIC`)
 - `mlkem-native` commit `3979073e2137f59640560673de88c9949a2105ef`
 - `mldsa-native` commit `6797c557aabb3574915f2d6bfbb7b973ae988525`
 
-I dettagli sono in `pq/README.md`. CMake le legge da `vendor/SynapseCrypto.cmake`.
+Details in `pq/README.md`. CMake read from `vendor/SynapseCrypto.cmake`.
 
-Su Windows, da questa cartella:
+On Windows, from this folder:
 
 ```bat
 build_ldp1.bat
 ```
 
-Lo script trova Visual Studio con `vswhere`, inizializza il prompt x64 e compila con NMake. In alternativa, da un prompt già inizializzato con `vcvars64.bat`:
+The script find Visual Studio with `vswhere`, initialize the x64 prompt and compile with NMake. Alternatively, from a prompt already initialized with `vcvars64.bat`:
 
 ```bat
 cmake -G "NMake Makefiles" -S tests -B build
@@ -78,54 +77,49 @@ cmake --build build --target ldp1 ldp1_tests
 build\ldp1_tests.exe
 ```
 
-`ldp1` è la libreria statica da collegare. `ldp1_tests.exe` va eseguito accanto a `libsodium.dll`, copiata in build dal target. L’esito atteso è `ldp1 hybrid pq transfer passed` e `ldp1 session tests passed`.
+`ldp1` is the static library to link. `ldp1_tests.exe` to execute beside `libsodium.dll`, copied on build from target. The result is `ldp1 hybrid pq transfer passed` and `ldp1 session tests passed`.
 
-`build_windows.bat`, `build_linux.sh` e `build_macos.sh` compilano la bozza precedente (`CMakeLists.txt` in radice, target `ldp`). Quella bozza non è il protocollo da adottare.
+`build_windows.bat`, `build_linux.sh` e `build_macos.sh` compile the precedent draft (`CMakeLists.txt` on radix, target `ldp`). This draft is not the protocol to use.
 
-La prova da dieci minuti e il benchmark pubblico stanno nel progetto `ldp-sdk`, accanto a questa cartella.
+The ten-minute test and the public benchmark are in the `ldp-sdk` project, next to this folder.
 
 ## Layout
 
-| Percorso | Ruolo |
+| Path | Role |
 | --- | --- |
-| `LDP1Session.h`, `LDP1Session.cpp` | sessione LDP-1 |
-| `pq/` | ML-KEM-768, ML-DSA-65, commit delle librerie |
-| `tests/test_ldp1.cpp` | handshake, perdita, rekey, identità, firma alterata |
-| `tests/test_packet_and_congestion.cpp` | serializzazione e congestione della bozza precedente |
-| `CMakeLists.txt` e gli altri `.cpp` in radice | bozza precedente del trasmettitore |
-| `ldp_api.h`, `ldp_core.i`, `main.cpp`, `test_ldp.cpp` | schizzo di API e di programma, non collegati a LDP-1 |
+| `LDP1Session.h`, `LDP1Session.cpp` | LDP-1 session |
+| `pq/` | ML-KEM-768, ML-DSA-65, library commits |
+| `tests/test_ldp1.cpp` | handshake, loss, rekey, identity, altered signature |
+| `tests/test_packet_and_congestion.cpp` | serialization and congestion of the previous draft |
+| `CMakeLists.txt` and other `.cpp` files in root | previous draft of the transmitter |
+| `ldp_api.h`, `ldp_core.i`, `main.cpp`, `test_ldp.cpp` | API and program sketch, not connected to LDP-1 |
 
-La bozza precedente resta nel tree come storia del lavoro. Ha un altro formato di pacchetto, non va mescolata a LDP-1, e non è l’interfaccia pubblica del componente.
+The previous draft remains in the tree as work history. It has a different packet format, should not be mixed with LDP-1, and is not the public interface of the component.
 
-## Open source e parti a pagamento
+## Open source and paid parts
 
-Questo repository, quando viene pubblicato, è il protocollo e la libreria `ldp1`. L’SDK in `ldp-sdk` è lo stesso perimetro gratuito.
+This repository, once published, is the `ldp1` protocol and library. The SDK in `ldp-sdk` is the same free scope.
+Three tools are not open in this code but are bought under license, tools designed to manage secure file transfer. The agentic gateway will also handle monitoring and legal logging, along with tools that measure performance and operational indices, and various tools and systems linked to these two open cores...
 
-Tre strumenti non sono in questo codice open ma si comprano con licenza, tool pensati per gestire il file trasfer sicuro. Il gateway agentico, inoltre provvedera' alla
-monitorizzazione e logging di legge oltre a strumenti che misurano performance e indici di prestazioni e funzionamento e vari tool e sistemi legati a questi due core open...
+We are proud and want to make sure that the cores of the two software remain open source, both the agentic gateway and the file transfer, precisely because of their critical nature and the mission-critical, real-time security and reliability requirements in terms of performance (actual REAL TIME, documented and measurable, not LIKE REAL TIME as with higher-level languages like Python, Java, or Typescript, which are interpreted and therefore impossible to predict in terms of exact execution times as well as sufficient or satisfactory performance...)
 
-Siamo orgogliosi e ci teniamo che rimangano sempre open source i core dei due software, sia il gateway agentico che il file transfer gestito proprio per la natura critica e dai requisiti di sicurezza e affidabilita' mission critical e real time in termini di performance (REAL TIME effettivo, documentato e misurabile, non LIKE REAL TIME come con linguaggi piu' ad alto livello come Python, Java o Typescript, quindi anche interpretati e quindi impossibili da prevedere in termini di tempi di esecuzione certi oltre che performance sufficenti o soddisfacenti...)
-
-| Strumento | Cosa fara | |
+| Tool | What it does | |
 | --- | --- | --- |
-| SynapseMFT Governance Suite | piano di controllo: approvazione, audit, policy sui nodi.  
-| Virtual Desktop | console visuale per un operatore e gestire nodi e una rete di nodi MFT 
-| Synapse Event Bus | bus cifrato degli eventi di trasferimento e di governance.
+| SynapseMFT Governance Suite | control plan: approval, audit, policy on nodes.
+| Virtual Desktop | visual console for an operator to manage nodes and a network of MFT nodes
+| Synapse Event Bus | encrypted bus for transfer and governance events.
 
-Gli ordini partono dal portale C-Tronik, pagina di prodotto come ad esempio: SynapseMFT. 
-Il sito di prodotto descrivera' le tre voci e rimandera' a un ordine a CTronik. Protocolli o Core del Gateway e relativi SDK saranno disponibili per il download e con i link al repository dei sorgenti.
+Orders start from the C-Tronik portal, product page like: SynapseMFT.
+The product site will describe the three items and link to an order on CTronik. Gateway Protocols or Core and their SDKs will be available for download with links to the source repository.
 
+## License
 
-## Licenza
+GNU and/or GPL 2.0
 
-GNU e/o GPL 2.0
+The external libraries used in `vendor/` remain under their own licenses. They should not be sold as part of the certificate for this component.
 
-Le librerie esterne utilizzate in `vendor/` restano sotto le loro licenze. Non vanno vendute come parte del certificato di questo componente.
+## Current Status, Issues, and Bugs
 
+LDP-1 handles handshake, transfer, SACK, retransmission, and negotiated rekey. The hybrid profile rejects a wrong public key and a tampered signature. The test showing this has passed on Windows.
 
-
-## Stato attuale, anomalie e bug 
-
-LDP-1 fa handshake, trasferimento, SACK, ritrasmissione e rekey negoziato. Il profilo ibrido rifiuta una chiave pubblica sbagliata e una firma alterata. Il test che lo dimostra è passato su Windows.
-
-Per un trasferimento su rete mancano ancora il socket UDP dentro il motore, il controllo di congestione collegato alla sessione, il messaggio di kill e il padding a lunghezza costante. Il profilo classico non firma il transcript.
+For a network transfer, the UDP socket inside the engine, congestion control tied to the session, kill message, and constant-length padding are still missing. The classic profile does not sign the transcript.
