@@ -18,3 +18,16 @@ CTronik Studio www.ctronik.com (ctronikstudio@gmail.com)
 History fix:
 
 18-12-2026 fixed MACOSX build of ldp
+
+
+-MACOSX BUILD (CHANGE YOUR PATHS)
+
+cd /Users/ctronikstudio/Projects/SynapseMFT/ldp
+rm -rf build
+cmake -S . -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_OSX_ARCHITECTURES="x86_64" \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
+  -DLIBSODIUM_INCLUDE_DIR="/usr/local/var/homebrew/tmp/.cellar/libsodium/1.0.22/include" \
+  -DLIBSODIUM_LIBRARY="/usr/local/var/homebrew/tmp/.cellar/libsodium/1.0.22/lib/libsodium.dylib"
+cmake --build build --target ldp1_tests -j"$(sysctl -n hw.ncpu)"
