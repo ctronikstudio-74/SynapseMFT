@@ -19,52 +19,93 @@ option(BUILD_SHARED_LIBS "Build shared library" OFF)
 option(BUILD_TESTS "Build tests" ON)
 option(BUILD_EXAMPLES "Build examples" ON)
 
+# Explicit overrides (optional)
+set(LIBSODIUM_INCLUDE_DIR "" CACHE PATH "Path to libsodium include directory")
+set(LIBSODIUM_LIBRARY "" CACHE FILEPATH "Path to libsodium library")
+
 # Include directories
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
 # Find dependencies. The in-tree copy is vendor/; third_party/ is only a fallback.
-include("${CMAKE_CURRENT_SOURCE_DIR}/../vendor/SynapseCrypto.cmake")
+set(SYNAPSE_CRYPTO_FILE "${CMAKE_CURRENT_SOURCE_DIR}/../vendor/SynapseCrypto.cmake")
+if(EXISTS "${SYNAPSE_CRYPTO_FILE}")
+    include("${SYNAPSE_CRYPTO_FILE}")
+endif()
+
+# Su macOS evita che SynapseCrypto.cmake imponga binari Windows
+if(APPLE AND SODIUM_LIBRARY AND "${SODIUM_LIBRARY}" MATCHES "win-x64|\\.lib$|\\.dll$")
+    set(SYNAPSE_CRYPTO_READY FALSE)
+    set(SODIUM_LIBRARY "")
+    set(SODIUM_INCLUDE "")
+endif()
+
 find_package(PkgConfig QUIET)
 
-# Find libsodium
-if(SYNAPSE_CRYPTO_READY)
+set(LIBSODIUM_FOUND FALSE)
+set(LIBSODIUM_INCLUDE_DIRS "")
+set(LIBSODIUM_LIBRARIES "")
+
+# 1. Override esplicito da riga di comando / cache
+if(LIBSODIUM_INCLUDE_DIR AND LIBSODIUM_LIBRARY)
+    set(LIBSODIUM_FOUND TRUE)
+    set(LIBSODIUM_INCLUDE_DIRS "${LIBSODIUM_INCLUDE_DIR}")
+    set(LIBSODIUM_LIBRARIES "${LIBSODIUM_LIBRARY}")
+
+# 2. SynapseCrypto.cmake (Windows o macOS non-Windows)
+elseif(SYNAPSE_CRYPTO_READY AND SODIUM_INCLUDE AND SODIUM_LIBRARY)
     set(LIBSODIUM_FOUND TRUE)
     set(LIBSODIUM_INCLUDE_DIRS ${SODIUM_INCLUDE})
     set(LIBSODIUM_LIBRARIES ${SODIUM_LIBRARY})
 endif()
 
+# 3. pkg-config
 if(NOT LIBSODIUM_FOUND AND PKG_CONFIG_FOUND)
-    pkg_check_modules(LIBSODIUM QUIET libsodium)
+    pkg_check_modules(SODIUM_PC QUIET libsodium)
+    if(SODIUM_PC_FOUND)
+        set(LIBSODIUM_FOUND TRUE)
+        set(LIBSODIUM_INCLUDE_DIRS ${SODIUM_PC_INCLUDE_DIRS})
+        set(LIBSODIUM_LIBRARIES ${SODIUM_PC_LINK_LIBRARIES})
+    endif()
 endif()
 
+# 4. Ricerca standard (Homebrew Intel / MacPorts / Apple Silicon / tmp cellar)
 if(NOT LIBSODIUM_FOUND)
-    find_path(LIBSODIUM_INCLUDE_DIR sodium.h
-        PATHS
-        /usr/include
-        /usr/local/include
-        /opt/homebrew/include
-        ${SODIUM_INCLUDE}
+    find_path(_sodium_inc NAMES sodium.h
+        HINTS
+            ENV LIBSODIUM_ROOT
+            /usr/local/opt/libsodium/include
+            /usr/local/include
+            /usr/local/var/homebrew/tmp/.cellar/libsodium/1.0.22/include
+            /opt/local/include
+            /opt/homebrew/include
+        PATHS /usr/include
     )
-    
-    find_library(LIBSODIUM_LIBRARY
-        NAMES sodium libsodium
-        PATHS
-        /usr/lib
-        /usr/local/lib
-        /opt/homebrew/lib
-        ${SODIUM_LIBRARY}
+
+    find_library(_sodium_lib NAMES sodium libsodium
+        HINTS
+            ENV LIBSODIUM_ROOT
+            /usr/local/opt/libsodium/lib
+            /usr/local/lib
+            /usr/local/var/homebrew/tmp/.cellar/libsodium/1.0.22/lib
+            /opt/local/lib
+            /opt/homebrew/lib
+        PATHS /usr/lib
     )
-    
-    if(LIBSODIUM_INCLUDE_DIR AND LIBSODIUM_LIBRARY)
+
+    if(_sodium_inc AND _sodium_lib)
         set(LIBSODIUM_FOUND TRUE)
-        set(LIBSODIUM_INCLUDE_DIRS ${LIBSODIUM_INCLUDE_DIR})
-        set(LIBSODIUM_LIBRARIES ${LIBSODIUM_LIBRARY})
+        set(LIBSODIUM_INCLUDE_DIRS "${_sodium_inc}")
+        set(LIBSODIUM_LIBRARIES "${_sodium_lib}")
     endif()
 endif()
 
 if(NOT LIBSODIUM_FOUND)
-    message(FATAL_ERROR "libsodium not found. Please install libsodium or set LIBSODIUM_INCLUDE_DIR and LIBSODIUM_LIBRARY")
+    message(FATAL_ERROR "libsodium not found. Install libsodium or set -DLIBSODIUM_INCLUDE_DIR=... -DLIBSODIUM_LIBRARY=...")
 endif()
+
+# Esponi le variabili anche a eventuali sottocartelle (es. tests/)
+set(LIBSODIUM_INCLUDE_DIRS "${LIBSODIUM_INCLUDE_DIRS}" CACHE INTERNAL "libsodium include dirs")
+set(LIBSODIUM_LIBRARIES "${LIBSODIUM_LIBRARIES}" CACHE INTERNAL "libsodium libraries")
 
 message(STATUS "Found libsodium: ${LIBSODIUM_LIBRARIES}")
 
@@ -144,7 +185,7 @@ endif()
 if(BUILD_EXAMPLES)
     add_executable(ldp_send main.cpp)
     target_link_libraries(ldp_send ldp)
-    
+
     add_executable(ldp_receive test_ldp.cpp)
     target_link_libraries(ldp_receive ldp)
 endif()
@@ -193,4 +234,3 @@ install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/LDPConfigVersion.cmake
     DESTINATION lib/cmake/LDP
 )
-

@@ -30,6 +30,21 @@ add_test(NAME ldp_packet_and_congestion COMMAND ldp_unit_tests)
 # Dependencies live in the repository vendor/ tree. third_party/ is only a fallback.
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/SynapseCrypto.cmake")
 
+# Su macOS evita binari Windows (win-x64/*.lib / *.dll) e preferisci libsodium rilevato dal padre
+set(_TEST_SODIUM_INCLUDE "${SODIUM_INCLUDE}")
+set(_TEST_SODIUM_LIBRARY "${SODIUM_LIBRARY}")
+
+if(APPLE)
+    if(LIBSODIUM_INCLUDE_DIRS)
+        set(_TEST_SODIUM_INCLUDE "${LIBSODIUM_INCLUDE_DIRS}")
+    endif()
+    if(LIBSODIUM_LIBRARIES)
+        set(_TEST_SODIUM_LIBRARY "${LIBSODIUM_LIBRARIES}")
+    elseif(_TEST_SODIUM_LIBRARY MATCHES "win-x64|\\.lib$|\\.dll$")
+        set(SYNAPSE_CRYPTO_READY FALSE)
+    endif()
+endif()
+
 if(SYNAPSE_CRYPTO_READY)
     enable_language(C)
     add_library(ldp1 STATIC
@@ -43,7 +58,7 @@ if(SYNAPSE_CRYPTO_READY)
         PUBLIC ${LDP_ROOT}
         PRIVATE
             ${LDP_ROOT}/pq
-            ${SODIUM_INCLUDE}
+            ${_TEST_SODIUM_INCLUDE}
             ${MLKEM_NATIVE}
             ${MLDSA_NATIVE}
     )
@@ -59,17 +74,19 @@ if(SYNAPSE_CRYPTO_READY)
         target_compile_options(ldp1 PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     if(WIN32)
-        target_link_libraries(ldp1 PUBLIC ${SODIUM_LIBRARY} advapi32)
+        target_link_libraries(ldp1 PUBLIC ${_TEST_SODIUM_LIBRARY} advapi32)
     else()
-        target_link_libraries(ldp1 PUBLIC ${SODIUM_LIBRARY})
+        target_link_libraries(ldp1 PUBLIC ${_TEST_SODIUM_LIBRARY})
     endif()
 
     add_executable(ldp1_tests test_ldp1.cpp)
-    target_include_directories(ldp1_tests PRIVATE ${SODIUM_INCLUDE})
+    target_include_directories(ldp1_tests PRIVATE ${_TEST_SODIUM_INCLUDE})
     target_link_libraries(ldp1_tests PRIVATE ldp1)
-    add_custom_command(TARGET ldp1_tests POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SODIUM_DLL} $<TARGET_FILE_DIR:ldp1_tests>
-        VERBATIM)
+    if(WIN32 AND SODIUM_DLL)
+        add_custom_command(TARGET ldp1_tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SODIUM_DLL} $<TARGET_FILE_DIR:ldp1_tests>
+            VERBATIM)
+    endif()
     add_test(NAME ldp1_session COMMAND ldp1_tests)
 else()
     message(STATUS "LDP-1 dependencies not found; ldp1 will not be built. See README.md.")
