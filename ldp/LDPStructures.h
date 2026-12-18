@@ -2,6 +2,8 @@
 #include <cstdint>
 #include <vector>
 #include <cstring>
+#include <cstddef>
+
 
 #pragma pack(push, 1)
 struct LDPHeader {
