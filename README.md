@@ -11,3 +11,10 @@ Read the README.MD file under LDP folder for details. /ldp/README.MD
 Enjoy to try this library and use SDK to develop with this new protocol, Enjoy with new CyberSecurity ERA!
 
 CTronik Studio www.ctronik.com (ctronikstudio@gmail.com)
+
+******************************************************************************************
+
+
+History fix:
+
+18-12-2026 fixed MACOSX build of ldp
