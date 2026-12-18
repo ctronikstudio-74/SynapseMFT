@@ -1,196 +1,76 @@
 cmake_minimum_required(VERSION 3.15)
-# This file builds the earlier draft library named `ldp`.
-# The supported protocol is LDP-1: static library target `ldp1` from tests/CMakeLists.txt.
-# See README.md.
-project(LDP_Protocol VERSION 1.0.0 LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-
-# Platform-specific settings
-if(WIN32)
-    add_definitions(-D_WIN32_WINNT=0x0601)
-    add_definitions(-DNOMINMAX)
-endif()
-
-# Options
-option(BUILD_SHARED_LIBS "Build shared library" OFF)
-option(BUILD_TESTS "Build tests" ON)
-option(BUILD_EXAMPLES "Build examples" ON)
-
-# Include directories
-include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-
-# Find dependencies. The in-tree copy is vendor/; third_party/ is only a fallback.
-include("${CMAKE_CURRENT_SOURCE_DIR}/../vendor/SynapseCrypto.cmake")
-find_package(PkgConfig QUIET)
-
-# Find libsodium
-if(SYNAPSE_CRYPTO_READY)
-    set(LIBSODIUM_FOUND TRUE)
-    set(LIBSODIUM_INCLUDE_DIRS ${SODIUM_INCLUDE})
-    set(LIBSODIUM_LIBRARIES ${SODIUM_LIBRARY})
-endif()
-
-if(NOT LIBSODIUM_FOUND AND PKG_CONFIG_FOUND)
-    pkg_check_modules(LIBSODIUM QUIET libsodium)
-endif()
-
-if(NOT LIBSODIUM_FOUND)
-    find_path(LIBSODIUM_INCLUDE_DIR sodium.h
-        PATHS
-        /usr/include
-        /usr/local/include
-        /opt/homebrew/include
-        ${SODIUM_INCLUDE}
-    )
-    
-    find_library(LIBSODIUM_LIBRARY
-        NAMES sodium libsodium
-        PATHS
-        /usr/lib
-        /usr/local/lib
-        /opt/homebrew/lib
-        ${SODIUM_LIBRARY}
-    )
-    
-    if(LIBSODIUM_INCLUDE_DIR AND LIBSODIUM_LIBRARY)
-        set(LIBSODIUM_FOUND TRUE)
-        set(LIBSODIUM_INCLUDE_DIRS ${LIBSODIUM_INCLUDE_DIR})
-        set(LIBSODIUM_LIBRARIES ${LIBSODIUM_LIBRARY})
-    endif()
-endif()
-
-if(NOT LIBSODIUM_FOUND)
-    message(FATAL_ERROR "libsodium not found. Please install libsodium or set LIBSODIUM_INCLUDE_DIR and LIBSODIUM_LIBRARY")
-endif()
-
-message(STATUS "Found libsodium: ${LIBSODIUM_LIBRARIES}")
-
-# Source files
-set(LDP_CORE_SOURCES
-    LDPCrypto.cpp
-    LDPSocket.cpp
-    LDPTransportTCP.cpp
-    LDPFileOps.cpp
-    LDPFileTransmitter.cpp
-    LDPReceiver.cpp
-    LDPStructures.cpp
-    LDPMacUtils.cpp
-    LDPManager.cpp
-    LDPAck.cpp
-    LDPCongestionControl.cpp
-    LDPRemoteCommands.cpp
-    LDPNodeController.cpp
-    LDPIdentityServer.cpp
-    LDPAuditLogger.cpp
-    LDPDisasterRecovery.cpp
-    LDPHsmManager.cpp
-)
-
-# Check if files exist (some may be optional)
-set(SOURCES_FOUND "")
-foreach(SOURCE_FILE ${LDP_CORE_SOURCES})
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE_FILE}")
-        list(APPEND SOURCES_FOUND ${SOURCE_FILE})
-    endif()
-endforeach()
-
-# Create library
-if(BUILD_SHARED_LIBS)
-    add_library(ldp SHARED ${SOURCES_FOUND})
-    set_target_properties(ldp PROPERTIES
-        VERSION ${PROJECT_VERSION}
-        SOVERSION ${PROJECT_VERSION_MAJOR}
-        PUBLIC_HEADER "ldp_api.h"
-    )
-    if(APPLE)
-        set_target_properties(ldp PROPERTIES
-            MACOSX_RPATH ON
-            INSTALL_NAME_DIR "@rpath"
-        )
-    endif()
-else()
-    add_library(ldp STATIC ${SOURCES_FOUND})
-endif()
-
-target_include_directories(ldp PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-    $<INSTALL_INTERFACE:include>
-    ${LIBSODIUM_INCLUDE_DIRS}
-)
-
-target_link_libraries(ldp PUBLIC
-    ${LIBSODIUM_LIBRARIES}
-)
-
-# Platform-specific libraries
-if(WIN32)
-    target_link_libraries(ldp PUBLIC ws2_32)
-else()
-    find_package(Threads REQUIRED)
-    target_link_libraries(ldp PUBLIC Threads::Threads)
-endif()
-
-# Compiler-specific options
-if(MSVC)
-    target_compile_options(ldp PRIVATE /W4 /WX-)
-else()
-    target_compile_options(ldp PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
-# Examples
-if(BUILD_EXAMPLES)
-    add_executable(ldp_send main.cpp)
-    target_link_libraries(ldp_send ldp)
-    
-    add_executable(ldp_receive test_ldp.cpp)
-    target_link_libraries(ldp_receive ldp)
-endif()
-
-# Tests
-if(BUILD_TESTS)
+# Standalone: cmake -S ldp/tests -B ldp/tests/build
+# Also consumed by ldp/CMakeLists.txt via add_subdirectory(tests).
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(ldp_unit_tests LANGUAGES CXX)
+    set(CMAKE_CXX_STANDARD 17)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
     enable_testing()
-    add_subdirectory(tests)
 endif()
 
-# Installation
-install(TARGETS ldp
-    EXPORT LDPTargets
-    LIBRARY DESTINATION lib
-    ARCHIVE DESTINATION lib
-    RUNTIME DESTINATION bin
-    PUBLIC_HEADER DESTINATION include
+set(LDP_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
+
+add_executable(ldp_unit_tests
+    test_packet_and_congestion.cpp
+    ${LDP_ROOT}/LDPStructures.cpp
+    ${LDP_ROOT}/LDPCongestionControl.cpp
 )
 
-install(FILES ldp_api.h
-    DESTINATION include
-)
+target_include_directories(ldp_unit_tests PRIVATE ${LDP_ROOT})
 
-install(EXPORT LDPTargets
-    FILE LDPTargets.cmake
-    NAMESPACE LDP::
-    DESTINATION lib/cmake/LDP
-)
+if(MSVC)
+    target_compile_options(ldp_unit_tests PRIVATE /W4 /WX-)
+else()
+    target_compile_options(ldp_unit_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
 
-# Package config
-include(CMakePackageConfigHelpers)
-write_basic_package_version_file(
-    LDPConfigVersion.cmake
-    VERSION ${PROJECT_VERSION}
-    COMPATIBILITY AnyNewerVersion
-)
+add_test(NAME ldp_packet_and_congestion COMMAND ldp_unit_tests)
 
-configure_package_config_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/LDPConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/LDPConfig.cmake
-    INSTALL_DESTINATION lib/cmake/LDP
-)
+# Dependencies live in the repository vendor/ tree. third_party/ is only a fallback.
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/SynapseCrypto.cmake")
 
-install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/LDPConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/LDPConfigVersion.cmake
-    DESTINATION lib/cmake/LDP
-)
+if(SYNAPSE_CRYPTO_READY)
+    enable_language(C)
+    add_library(ldp1 STATIC
+        ${LDP_ROOT}/LDP1Session.cpp
+        ${LDP_ROOT}/pq/mlkem768.cpp
+        ${LDP_ROOT}/pq/mldsa65.cpp
+        ${MLKEM_NATIVE}/mlkem_native.c
+        ${MLDSA_NATIVE}/mldsa_native.c
+    )
+    target_include_directories(ldp1
+        PUBLIC ${LDP_ROOT}
+        PRIVATE
+            ${LDP_ROOT}/pq
+            ${SODIUM_INCLUDE}
+            ${MLKEM_NATIVE}
+            ${MLDSA_NATIVE}
+    )
+    target_compile_definitions(ldp1 PRIVATE
+        LDP_HAVE_MLKEM
+        LDP_HAVE_MLDSA
+        "MLK_CONFIG_FILE=\"ldp_mlkem_config.h\""
+        "MLD_CONFIG_FILE=\"ldp_mldsa_config.h\""
+    )
+    if(MSVC)
+        target_compile_options(ldp1 PRIVATE /W4 /WX- /bigobj)
+    else()
+        target_compile_options(ldp1 PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    if(WIN32)
+        target_link_libraries(ldp1 PUBLIC ${SODIUM_LIBRARY} advapi32)
+    else()
+        target_link_libraries(ldp1 PUBLIC ${SODIUM_LIBRARY})
+    endif()
 
+    add_executable(ldp1_tests test_ldp1.cpp)
+    target_include_directories(ldp1_tests PRIVATE ${SODIUM_INCLUDE})
+    target_link_libraries(ldp1_tests PRIVATE ldp1)
+    add_custom_command(TARGET ldp1_tests POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SODIUM_DLL} $<TARGET_FILE_DIR:ldp1_tests>
+        VERBATIM)
+    add_test(NAME ldp1_session COMMAND ldp1_tests)
+else()
+    message(STATUS "LDP-1 dependencies not found; ldp1 will not be built. See README.md.")
+endif()
