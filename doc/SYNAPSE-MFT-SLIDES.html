@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SynapseMFT Governance Suite</title>
+  <style>
+    :root { --bg:#07111f; --card:#0f1c30; --line:#1e3354; --text:#e8eef7; --muted:#93a4bd; --accent:#38bdf8; --ok:#34d399; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: "Segoe UI", sans-serif; }
+    .deck { height: 100%; }
+    .slide { display: none; min-height: 100%; padding: 64px 8vw; }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+    h1 { font-size: 48px; margin: 0 0 12px; }
+    h2 { font-size: 36px; margin: 0 0 24px; }
+    p, li { color: var(--muted); font-size: 22px; line-height: 1.5; }
+    .kicker { color: var(--accent); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+    .meta { margin-top: 32px; color: var(--text); font-size: 20px; }
+    .benefit { margin-top: 24px; color: var(--ok); font-size: 24px; font-weight: 700; }
+    ol, ul { padding-left: 28px; }
+    nav { position: fixed; right: 24px; bottom: 24px; display: flex; gap: 8px; }
+    button { background: var(--accent); color: #042033; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+    .count { position: fixed; left: 24px; bottom: 28px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <section class="slide active">
+      <div class="kicker">Enterprise File Transfer Solution for Financial Institutions</div>
+      <h1>SynapseMFT Governance Suite</h1>
+      <p>Governed file transfers on LDP-1 for financial institutions.</p>
+      <div class="meta">SynapseMFT · 23 December 2026</div>
+    </section>
+    <section class="slide">
+      <h2>The Challenge</h2>
+      <ul>
+        <li>Regulatory pressure increasing</li>
+        <li>Audit preparation time-consuming</li>
+        <li>Data loss concerns</li>
+        <li>Compliance violations costly</li>
+        <li>Manual processes error-prone</li>
+      </ul>
+    </section>
+    <section class="slide">
+      <h2>Our Solution</h2>
+      <p><strong>SynapseMFT Governance Suite</strong></p>
+      <ul>
+        <li>Guaranteed file transfers (Ghost File System)</li>
+        <li>Immutable audit trail</li>
+        <li>Automatic compliance checking</li>
+        <li>Built-in disaster recovery</li>
+        <li>Complete file registry</li>
+      </ul>
+    </section>
+    <section class="slide">
+      <h2>Ghost File System (Key Differentiator)</h2>
+      <p><strong>How It Works:</strong></p>
+      <ol>
+        <li>Create ghost copy before transfer</li>
+        <li>Lock original file</li>
+        <li>Transfer ghost copy</li>
+        <li>Verify integrity (SHA-256)</li>
+        <li>Release only after verification</li>
+      </ol>
+      <div class="benefit">Result: Zero data loss guarantee</div>
+    </section>
+    <section class="slide">
+      <h2>Compliance Multi-Standard</h2>
+      <p><strong>Automatic Compliance Checking:</strong></p>
+      <ul>
+        <li>SOX (Sarbanes-Oxley)</li>
+        <li>GDPR</li>
+        <li>PCI-DSS</li>
+        <li>HIPAA</li>
+        <li>Basel III</li>
+        <li>MiFID II</li>
+      </ul>
+      <div class="benefit">Benefit: Reduce compliance preparation time by 80%</div>
+    </section>
+    <section class="slide">
+      <h2>Immutable Audit Trail</h2>
+      <p><strong>Features:</strong></p>
+      <ul>
+        <li>Blockchain-like hash chain</li>
+        <li>Complete user tracking</li>
+        <li>Digital signatures</li>
+        <li>Automatic chain verification</li>
+        <li>Compliance-ready reports</li>
+      </ul>
+      <div class="benefit">Benefit: Always audit-ready</div>
+    </section>
+    <section class="slide">
+      <h2>Automatic Backup &amp; Recovery</h2>
+      <p><strong>Capabilities:</strong></p>
+      <ul>
+        <li>Automatic backup for critical transfers</li>
+        <li>Configurable retention policies</li>
+        <li>Multi-storage support</li>
+        <li>Encrypted backups</li>
+        <li>Fast restore with verification</li>
+      </ul>
+      <div class="benefit">Benefit: Disaster recovery built-in</div>
+    </section>
+    <section class="slide">
+      <h2>Complete Registry</h2>
+      <p><strong>Features:</strong></p>
+      <ul>
+        <li>Automatic cataloging</li>
+        <li>Metadata enrichment</li>
+        <li>Data classification</li>
+        <li>Sensitive data detection</li>
+        <li>Advanced search</li>
+      </ul>
+    </section>
+  </div>
+  <div class="count" id="count">1 / 8</div>
+  <nav>
+    <button type="button" id="prev">Back</button>
+    <button type="button" id="next">Next</button>
+  </nav>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let i = 0;
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+      document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    }
+    document.getElementById('prev').onclick = () => show(i - 1);
+    document.getElementById('next').onclick = () => show(i + 1);
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') show(i + 1);
+      if (e.key === 'ArrowLeft') show(i - 1);
+    });
+  </script>
+</body>
+</html>

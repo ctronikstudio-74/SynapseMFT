@@ -34,6 +34,7 @@ if(SYNAPSE_CRYPTO_READY)
     enable_language(C)
     add_library(ldp1 STATIC
         ${LDP_ROOT}/LDP1Session.cpp
+        ${LDP_ROOT}/Ldp1UdpTransport.cpp
         ${LDP_ROOT}/pq/mlkem768.cpp
         ${LDP_ROOT}/pq/mldsa65.cpp
         ${MLKEM_NATIVE}/mlkem_native.c
@@ -59,7 +60,7 @@ if(SYNAPSE_CRYPTO_READY)
         target_compile_options(ldp1 PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     if(WIN32)
-        target_link_libraries(ldp1 PUBLIC ${SODIUM_LIBRARY} advapi32)
+        target_link_libraries(ldp1 PUBLIC ${SODIUM_LIBRARY} advapi32 ws2_32)
     else()
         target_link_libraries(ldp1 PUBLIC ${SODIUM_LIBRARY})
     endif()
@@ -71,6 +72,33 @@ if(SYNAPSE_CRYPTO_READY)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SODIUM_DLL} $<TARGET_FILE_DIR:ldp1_tests>
         VERBATIM)
     add_test(NAME ldp1_session COMMAND ldp1_tests)
+
+    add_executable(ldp1_udp_tests test_ldp1_udp.cpp)
+    target_include_directories(ldp1_udp_tests PRIVATE ${SODIUM_INCLUDE})
+    target_link_libraries(ldp1_udp_tests PRIVATE ldp1)
+    add_custom_command(TARGET ldp1_udp_tests POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SODIUM_DLL} $<TARGET_FILE_DIR:ldp1_udp_tests>
+        VERBATIM)
+    add_test(NAME ldp1_udp COMMAND ldp1_udp_tests)
+
+    add_library(ldp_mft STATIC ${LDP_ROOT}/mft/ldp_mft_common.cpp)
+    target_include_directories(ldp_mft PUBLIC ${LDP_ROOT} ${LDP_ROOT}/mft PRIVATE ${SODIUM_INCLUDE})
+    target_link_libraries(ldp_mft PUBLIC ldp1)
+
+    add_executable(ldp_mft_server ${LDP_ROOT}/mft/mft_server.cpp)
+    target_include_directories(ldp_mft_server PRIVATE ${SODIUM_INCLUDE})
+    target_link_libraries(ldp_mft_server PRIVATE ldp_mft)
+    add_executable(ldp_mft_cli ${LDP_ROOT}/mft/mft_cli.cpp)
+    target_include_directories(ldp_mft_cli PRIVATE ${SODIUM_INCLUDE})
+    target_link_libraries(ldp_mft_cli PRIVATE ldp_mft)
+    add_executable(ldp_dmz_gateway ${LDP_ROOT}/mft/dmz_gateway.cpp)
+    target_include_directories(ldp_dmz_gateway PRIVATE ${SODIUM_INCLUDE})
+    target_link_libraries(ldp_dmz_gateway PRIVATE ldp1)
+    foreach(tool ldp_mft_server ldp_mft_cli ldp_dmz_gateway)
+        add_custom_command(TARGET ${tool} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SODIUM_DLL} $<TARGET_FILE_DIR:${tool}>
+            VERBATIM)
+    endforeach()
 else()
     message(STATUS "LDP-1 dependencies not found; ldp1 will not be built. See README.md.")
 endif()

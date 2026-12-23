@@ -1,5 +1,5 @@
-# Stato build
+# Build status
 
-Questo file non descrive più il protocollo. Il progetto è in [README.md](README.md).
+This file no longer describes the protocol. The project is in [README.md](README.md).
 
-Il componente supportato è la libreria `ldp1`, compilata da `tests/CMakeLists.txt`. Gli script `build_windows.bat`, `build_linux.sh` e `build_macos.sh` compilano la bozza precedente e non sono il rilascio di LDP-1.
+The supported component is the `ldp1` library, built from `tests/CMakeLists.txt`. The scripts `build_windows.bat`, `build_linux.sh`, and `build_macos.sh` build the previous draft and are not the LDP-1 release.

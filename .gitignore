@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+build/
+dist/
+bin/
+obj/
+out/
+test/.compiled/
+ldp-bench-result.txt
+
+# CMake / Visual Studio
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+.vs/
+*.user
+*.suo
+*.VC.db
+*.pdb
+*.ilk
+*.idb
+*.exp
+
+# Runtime and local data
+nodes/
+*.log
+.DS_Store
+
+# Local editor tooling
+.luaaddin/
+
+# Keep vendored native libraries required to build LDP-1
+!vendor/**/*.dll
+!vendor/**/*.lib
+!vendor/**/*.exe

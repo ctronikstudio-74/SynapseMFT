@@ -1,6 +1,6 @@
-# Binding LDP
+# LDP bindings
 
-SDK 0.2.0 parla con il motore C++ attraverso `ldp_c`. Un programmatore usa la sessione, non una copia del protocollo.
+SDK 0.2.0 talks to the C++ engine through `ldp_c`. A programmer uses the session, not a copy of the protocol.
 
 The same calls exist in every language:
 
