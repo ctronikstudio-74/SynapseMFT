@@ -85,6 +85,6 @@ Default: port 3002
 ##########################################################################
 ## Agentic event bus
 ##########################################################################
-The control plane is `synapse::bus::AgenticEventBus`, in `include/synapse/bus.hpp`. It builds with `build_bus.bat`.
-The specification is `.claude/specs/agentic-event-bus/` and the context that lists the files under `.claude` is `.claude/steering/contest.md`.
-Behavior and limits are in `doc/SYNAPSEMFT_EVENTBUS_AGENTICO.md`.
+The control plane is `synapse::bus::AgenticEventBus`, in `include/synapse/bus.hpp`. 
+It builds with `build_bus.bat`.
+
