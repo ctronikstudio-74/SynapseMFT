@@ -39,6 +39,32 @@ That produces `ldp1`, `ldp1_tests.exe`, `ldp_mft_server.exe`, `ldp_mft_cli.exe`,
 
 The virtual desktop is an operator console for a network of LDP MFT nodes. Each node is an editable server with role, profile, inbox/outbox, retention, HSM flag, four-eyes, kill switch, and legal hold. The canvas shows the nodes and the links. Transfers, schedules, queues, ghosts, registry, backup, audit, compliance, and forensics all operate on that network.
 
+### TypeScript console screenshots
+
+Captured from `ldp-desktop` on the interbank use case.
+
+![Sign-in](doc/screenshots/typescript-desktop/01-login.png)
+
+![Dashboard](doc/screenshots/typescript-desktop/02-dashboard.png)
+
+![Node desktop](doc/screenshots/typescript-desktop/03-node-desktop.png)
+
+![Node properties](doc/screenshots/typescript-desktop/04-node-properties.png)
+
+![Network and policy](doc/screenshots/typescript-desktop/05-network-policy.png)
+
+![Transfers](doc/screenshots/typescript-desktop/06-transfers.png)
+
+![Schedules](doc/screenshots/typescript-desktop/07-schedules.png)
+
+![Compliance](doc/screenshots/typescript-desktop/08-compliance.png)
+
+![Legal log](doc/screenshots/typescript-desktop/09-legal-log.png)
+
+![Forensics](doc/screenshots/typescript-desktop/10-forensics.png)
+
+![Use cases](doc/screenshots/typescript-desktop/11-use-cases.png)
+
 Two consoles implement the same views:
 
 1. **TypeScript / React** in `ldp-desktop`

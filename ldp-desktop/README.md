@@ -2,6 +2,32 @@
 
 SynapseMFT governance console for defining and operating a network of LDP MFT servers.
 
+## Screenshots
+
+Captured on the interbank use case.
+
+![Sign-in](../doc/screenshots/typescript-desktop/01-login.png)
+
+![Dashboard](../doc/screenshots/typescript-desktop/02-dashboard.png)
+
+![Node desktop](../doc/screenshots/typescript-desktop/03-node-desktop.png)
+
+![Node properties](../doc/screenshots/typescript-desktop/04-node-properties.png)
+
+![Network and policy](../doc/screenshots/typescript-desktop/05-network-policy.png)
+
+![Transfers](../doc/screenshots/typescript-desktop/06-transfers.png)
+
+![Schedules](../doc/screenshots/typescript-desktop/07-schedules.png)
+
+![Compliance](../doc/screenshots/typescript-desktop/08-compliance.png)
+
+![Legal log](../doc/screenshots/typescript-desktop/09-legal-log.png)
+
+![Forensics](../doc/screenshots/typescript-desktop/10-forensics.png)
+
+![Use cases](../doc/screenshots/typescript-desktop/11-use-cases.png)
+
 ## Start
 
 ```bash
