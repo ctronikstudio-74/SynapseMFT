@@ -1,6 +1,6 @@
 # SynapseMFT — product sheet
 
-SynapseMFT is the commercial governance suite for file-transfer networks based on LDP. The LDP-1 protocol remains open source. The sellable product is the control plane: nodes, policy, IdP, DMZ, ghost copies, legal audit, SLA, quarantine, and forensic case files.
+SynapseMFT is a sample of the future commercial governance suite for file-transfer networks based on LDP Protocol. The LDP-1 protocol remains open source. The sellable product is the control plane: nodes, policy, IdP, DMZ, ghost copies, legal audit, SLA, quarantine, and forensic case files.
 
 ## What the customer buys
 
