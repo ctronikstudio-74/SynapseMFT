@@ -156,7 +156,7 @@ Demo identities (salted hash, lockout after 5 failures, 30-minute session):
 The LDP-1 core is released under GPL-3.0. Third-party libraries in `vendor/` keep their own licenses.
 
 PLEASE DONATE!!
-CTronik is a new startup that will develop innovative software, please donate to support us, contact us to know how to donate..
+CTronik is a new startup that will develop innovative software, please donate to support us and contact us without esitations!
 Thank you!
 
 www.ctronik.com
