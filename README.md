@@ -39,6 +39,9 @@ That produces `ldp1`, `ldp1_tests.exe`, `ldp_mft_server.exe`, `ldp_mft_cli.exe`,
 
 The virtual desktop is an operator console for a network of LDP MFT nodes. Each node is an editable server with role, profile, inbox/outbox, retention, HSM flag, four-eyes, kill switch, and legal hold. The canvas shows the nodes and the links. Transfers, schedules, queues, ghosts, registry, backup, audit, compliance, and forensics all operate on that network.
 
+WARNING!!
+Virtual Desktop is just a sample of what it can be developed on the ldp custom synapse protocol, the app is in two languages, typescript and c# but can be not fully functional, it's a prototype, free and opensource to introduce future development of an MFT suite based on SynapseMFT ldp protocol.
+
 ### TypeScript console screenshots
 
 Captured from `ldp-desktop` on the interbank use case.
