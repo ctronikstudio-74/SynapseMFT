@@ -1,10 +1,10 @@
 # Build
 
-Le istruzioni del componente sono in [README.md](README.md), sezione Build. I dettagli di ML-KEM-768 e ML-DSA-65 sono in [pq/README.md](pq/README.md).
+Component instructions are in [README.md](README.md), Build section. ML-KEM-768 and ML-DSA-65 details are in [pq/README.md](pq/README.md).
 
-Da questa cartella: `build_ldp1.bat`.
+From this folder: `build_ldp1.bat`.
 
-Oppure, da un prompt x64 di Visual Studio:
+Or, from a Visual Studio x64 prompt:
 
 ```bat
 cmake -G "NMake Makefiles" -S tests -B build
@@ -12,4 +12,4 @@ cmake --build build --target ldp1 ldp1_tests
 build\ldp1_tests.exe
 ```
 
-`build_windows.bat`, `build_linux.sh` e `build_macos.sh` configurano il `CMakeLists.txt` della bozza precedente. Quel target si chiama `ldp` e non è LDP-1.
+`build_windows.bat`, `build_linux.sh`, and `build_macos.sh` configure the `CMakeLists.txt` of the previous draft. That target is named `ldp` and is not LDP-1.

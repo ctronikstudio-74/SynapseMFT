@@ -4,6 +4,7 @@
 #include <cstring>
 #include <cstddef>
 
+
 #pragma pack(push, 1)
 struct LDPHeader {
     uint8_t  nonce[24];      // Nonce per XChaCha20-Poly1305

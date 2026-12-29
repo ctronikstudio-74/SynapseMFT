@@ -1,29 +1,29 @@
-# LDP Agent Server e EventBus agentico
+# LDP Agent Server and agentic EventBus
 
-Il piano di controllo per i modelli è la libreria `synapse::bus` in `include/synapse`. Il protocollo aperto LDP sposta i byte; questo bus sposta intenzioni, approvazioni e ricevute.
+The control plane for models is the `synapse::bus` library in `include/synapse`. The open LDP protocol moves bytes; this bus moves intents, approvals, and receipts.
 
 ```bat
 build_bus.bat
 ```
 
-Il comando compila `synapse_bus_tests` e lo esegue. `SynapseEventBusService` in `src/SynapseEventBus.h` è il bus precedente, nello stesso processo, e non è questo piano di controllo.
+The command builds `synapse_bus_tests` and runs it. `SynapseEventBusService` in `src/SynapseEventBus.h` is the earlier in-process bus and is not this control plane.
 
-## API dei nodi
+## Node API
 
-Implementazione C++ del sistema ad agenti LDP con API REST per gestire nodi.
+C++ implementation of the LDP agent system with a REST API to manage nodes.
 
-## Struttura
+## Structure
 
-- `LDPAgentServer` - Server agente che ascolta comandi TCP su ogni nodo
-- `LDPAgentManager` - Gestisce istanziazione e comunicazione con agenti
-- `LDPApiServer` - Server HTTP REST per esporre API a client esterni
+- `LDPAgentServer` - Agent server that listens for TCP commands on each node
+- `LDPAgentManager` - Instantiates agents and talks to them
+- `LDPApiServer` - HTTP REST server that exposes the API to external clients
 
-## Compilazione
+## Compilation
 
-### Requisiti
+### Requirements
 - CMake 3.15+
-- Compilatore C++17 (GCC, Clang, MSVC)
-- OpenSSL (opzionale, per crittografia avanzata)
+- C++17 compiler (GCC, Clang, MSVC)
+- OpenSSL (optional, for hashing)
 
 ### Build
 
@@ -34,60 +34,57 @@ cmake ..
 cmake --build .
 ```
 
-### Eseguibile
+### Executable
 
-L'eseguibile `ldp-api-server` sarà in `build/` (o `build/Debug/` su Windows).
+The `ldp-api-server` executable is in `build/` (or `build/Debug/` on Windows).
 
-## Avvio
+## Start
 
 ```bash
-./ldp-api-server [porta]
+./ldp-api-server [port]
 ```
 
-Default: porta 3002
+Default: port 3002
 
 ## API Endpoints
 
-- `POST /api/agents/start` - Avvia agente
+- `POST /api/agents/start` - Start an agent
   ```json
   {"nodeId": "1", "nodeIp": "127.0.0.1"}
   ```
 
-- `POST /api/agents/stop` - Ferma agente
+- `POST /api/agents/stop` - Stop an agent
   ```json
   {"nodeId": "1"}
   ```
 
-- `GET /api/agents` - Lista agenti attivi
+- `GET /api/agents` - List active agents
 
-- `POST /api/agent/:nodeId` - Invia comando a agente
+- `POST /api/agent/:nodeId` - Send a command to an agent
   ```json
   {"ip": "127.0.0.1", "command": "{\"type\":\"PING\"}"}
   ```
 
-## Comandi Agente
+## Agent commands
 
-- `PING` - Verifica stato
-- `LIST_FILES` - Lista file in cartella
-- `CREATE_FOLDER` - Crea cartella
-- `UPLOAD_FILE` - Carica file
-- `DOWNLOAD_FILE` - Scarica file
-- `TRANSFER_FILE` - Trasferisce file tra nodi
-- `DECRYPT_FILE` - Decripta file
-- `GET_STATUS` - Ottiene stato nodo
+- `PING` - Check status
+- `LIST_FILES` - List files in a folder
+- `CREATE_FOLDER` - Create a folder
+- `UPLOAD_FILE` - Upload a file
+- `DOWNLOAD_FILE` - Download a file
+- `TRANSFER_FILE` - Transfer a file between nodes
+- `DECRYPT_FILE` - Decrypt a file
+- `GET_STATUS` - Get node status
 
-## Note
+## Notes
 
-- Gli agenti usano porte incrementali: `8888 + nodeId`
-- File system virtuale in `nodes/node-<id>/`
-- Supporta modalità demo (tutti nodi su stessa macchina)
+- Agents use incremental ports: `8888 + nodeId`
+- Virtual file system in `nodes/node-<id>/`
+- Demo mode is supported (every node on the same machine)
 
-  
 ##########################################################################
-## Event bus agentico
+## Agentic event bus
 ##########################################################################
-Il piano di controllo è `synapse::bus::AgenticEventBus`, in `include/synapse/bus.hpp`. Si compila con `build_bus.bat`. 
-La specifica è `.claude/specs/agentic-event-bus/` e il contesto che elenca i file sotto `.claude` è `.claude/steering/contest.md`. 
-Il comportamento e i limiti stanno in `doc/SYNAPSEMFT_EVENTBUS_AGENTICO.md`.
-
-
+The control plane is `synapse::bus::AgenticEventBus`, in `include/synapse/bus.hpp`. It builds with `build_bus.bat`.
+The specification is `.claude/specs/agentic-event-bus/` and the context that lists the files under `.claude` is `.claude/steering/contest.md`.
+Behavior and limits are in `doc/SYNAPSEMFT_EVENTBUS_AGENTICO.md`.

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SynapseMFT · LDP-1 file transfer for regulated networks</title>
+  <style>
+    :root { --bg:#07111f; --card:#0f1c30; --line:#1e3354; --text:#e8eef7; --muted:#93a4bd; --accent:#38bdf8; --ok:#34d399; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: radial-gradient(circle at top, #123056, var(--bg)); color: var(--text); }
+    header, main, footer { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    nav { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 800; letter-spacing: .04em; }
+    .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; padding: 48px 0; }
+    h1 { font-size: 48px; line-height: 1.1; margin: 0 0 16px; }
+    p { color: var(--muted); line-height: 1.6; }
+    .cta { display: inline-block; background: var(--accent); color: #042033; text-decoration: none; font-weight: 700; padding: 12px 18px; border-radius: 10px; }
+    .panel { background: rgba(15,28,48,.9); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .gauge { text-align: center; }
+    .gauge b { display: block; font-size: 28px; color: var(--ok); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    h2 { margin-top: 48px; }
+    ul { color: var(--muted); }
+    footer { color: var(--muted); font-size: 13px; }
+    @media (max-width: 800px) { .hero, .grid, .gauges { grid-template-columns: 1fr; } h1 { font-size: 34px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="brand">SynapseMFT</div>
+      <div>LDP-1 HybridPq1 · IdP · DMZ · Forensics</div>
+    </nav>
+    <section class="hero">
+      <div>
+        <h1>File transfer a bank can buy.</h1>
+        <p>SynapseMFT governs networks of LDP nodes with policy, four-eyes, ghost copies, legal audit, and forensic case files. Files travel only on LDP-1, with post-quantum identity pinned before the handshake.</p>
+        <a class="cta" href="#product">See the product</a>
+      </div>
+      <div class="panel gauges">
+        <div class="gauge"><b>LDP-1</b>single protocol</div>
+        <div class="gauge"><b>UDP</b>native socket</div>
+        <div class="gauge"><b>NTP</b>attested clock</div>
+      </div>
+    </section>
+  </header>
+  <main id="product">
+    <h2>What goes into production</h2>
+    <div class="grid">
+      <article class="panel">
+        <h3>Assembled MFT server</h3>
+        <p>`ldp_mft_server` listens for data and control on HybridPq1, admits peers from a signed map, and keeps inbox, ghost, and quarantine.</p>
+      </article>
+      <article class="panel">
+        <h3>DMZ gateway</h3>
+        <p>IP allow-list, `LDP1` magic only, rate limit. The perimeter lets the protocol through and drops everything else.</p>
+      </article>
+      <article class="panel">
+        <h3>IdP and encrypted state</h3>
+        <p>Hashed passwords, lockout, expiring session. Configuration protected with DPAPI or AES-GCM.</p>
+      </article>
+      <article class="panel">
+        <h3>Instrument console</h3>
+        <p>SLA gauges, alert VU meters, flow bars, runtime, forensic, and NTP icons on the top bar.</p>
+      </article>
+      <article class="panel">
+        <h3>Governance</h3>
+        <p>RBAC, DLP, SLA, non-repudiation receipts, custody, quarantine, kill switch, legal hold.</p>
+      </article>
+      <article class="panel">
+        <h3>Forensics</h3>
+        <p>Cases, write-once evidence, freeze, seal verification, forensic bag with NTP clock.</p>
+      </article>
+      <article class="panel">
+        <h3>Scheduler and queues</h3>
+        <p>Planning with retry and cron. Proprietary queues, RabbitMQ, Kafka, or IBM MQ. Peer-to-peer or an always-on central server.</p>
+      </article>
+      <article class="panel">
+        <h3>Ghost File System</h3>
+        <p>Ghost copy, lock of the original, transfer, SHA-256 verification, and release only after the integrity check.</p>
+      </article>
+      <article class="panel">
+        <h3>Registry and backup</h3>
+        <p>File catalog with classification and sensitive data. Encrypted backup of critical transfers and verified restore.</p>
+      </article>
+      <article class="panel">
+        <h3>Compliance and audit</h3>
+        <p>SOX, GDPR, PCI-DSS, HIPAA, Basel III, and MiFID II console checks. Signed hash chain and audit-ready reports.</p>
+      </article>
+    </div>
+    <h2>Security perimeter</h2>
+    <ul>
+      <li>Every file operation uses LDP-1, not a JSON transfer channel.</li>
+      <li>ML-DSA public keys do not travel in the handshake: they are pinned out of band.</li>
+      <li>File paths are confined to the node root.</li>
+      <li>LDP-1 implements ML-KEM-768 and ML-DSA-65. This build is not a CMVP certified module.</li>
+    </ul>
+    <h2>Use cases</h2>
+    <div class="grid">
+      <article class="panel"><h3>Bank</h3><p>Correspondents, DMZ, legal archive, supervisory reports.</p></article>
+      <article class="panel"><h3>Dealer</h3><p>Price lists, recalls, regional hubs, four-eyes.</p></article>
+      <article class="panel"><h3>Agency</h3><p>Branch circulars, retention, legal hold, audit.</p></article>
+    </div>
+  </main>
+  <footer>
+    SynapseMFT · Commercial governance on open-source LDP · Product sheet in doc/SYNAPSE-MFT-SALES.md · Slides in doc/SYNAPSE-MFT-SLIDES.html
+  </footer>
+</body>
+</html>

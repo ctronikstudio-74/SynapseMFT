@@ -31,7 +31,7 @@ On the wire, each datagram starts with 8 bytes: magic `LDP1`, version 1.0, flags
 
 In the hybrid profile, public keys do not travel during the handshake. They are set with `set_identity` before `handshake`: local node secret key, peer public key already known. The signing contexts are `ldp1-server-hello`, `ldp1-client-auth` and `ldp1-close`. The session starts after verifying both signatures. The transcript hash is the SHA-256 of ClientHello, ServerHello, and ClientAuth. The hybrid Close signs `file hash || transcript hash`.
 
-The transport is an interface. Whoever adopts the component implements `Ldp1Transport::send` and `recv`. The test uses an in-memory queue and drops some Data datagrams to exercise retransmission and rekeying. A UDP socket isn’t in the engine yet.
+The transport is an interface. Whoever adopts the component implements `Ldp1Transport::send` and `recv`. `Ldp1UdpTransport` is the UDP socket used by the MFT server, the CLI and the DMZ gateway. The in-memory test still drops some Data datagrams to exercise retransmission and rekeying.
 
 ## How to use it
 
@@ -57,7 +57,7 @@ A complete example of two sessions, loss, and identity is `tests/test_ldp1.cpp`.
 
 Dependencies, in the `vendor/` folder of the repository:
 
-- libsodium 1.0.20, DLL MSVC x64 (non definire `SODIUM_STATIC`)
+- libsodium 1.0.20, MSVC x64 DLL (do not define `SODIUM_STATIC`)
 - `mlkem-native` commit `3979073e2137f59640560673de88c9949a2105ef`
 - `mldsa-native` commit `6797c557aabb3574915f2d6bfbb7b973ae988525`
 
@@ -69,7 +69,7 @@ On Windows, from this folder:
 build_ldp1.bat
 ```
 
-The script find Visual Studio with `vswhere`, initialize the x64 prompt and compile with NMake. Alternatively, from a prompt already initialized with `vcvars64.bat`:
+The script finds Visual Studio with `vswhere`, initializes the x64 prompt, and compiles with NMake. Alternatively, from a prompt already initialized with `vcvars64.bat`:
 
 ```bat
 cmake -G "NMake Makefiles" -S tests -B build
@@ -77,9 +77,9 @@ cmake --build build --target ldp1 ldp1_tests
 build\ldp1_tests.exe
 ```
 
-`ldp1` is the static library to link. `ldp1_tests.exe` to execute beside `libsodium.dll`, copied on build from target. The result is `ldp1 hybrid pq transfer passed` and `ldp1 session tests passed`.
+`ldp1` is the static library to link. Run `ldp1_tests.exe` beside `libsodium.dll`, which the build copies next to the target. The result is `ldp1 hybrid pq transfer passed` and `ldp1 session tests passed`.
 
-`build_windows.bat`, `build_linux.sh` e `build_macos.sh` compile the precedent draft (`CMakeLists.txt` on radix, target `ldp`). This draft is not the protocol to use.
+`build_windows.bat`, `build_linux.sh`, and `build_macos.sh` compile the previous draft (`CMakeLists.txt` at the root, target `ldp`). That draft is not the protocol to use.
 
 The ten-minute test and the public benchmark are in the `ldp-sdk` project, next to this folder.
 
@@ -122,4 +122,4 @@ The external libraries used in `vendor/` remain under their own licenses. They s
 
 LDP-1 handles handshake, transfer, SACK, retransmission, and negotiated rekey. The hybrid profile rejects a wrong public key and a tampered signature. The test showing this has passed on Windows.
 
-For a network transfer, the UDP socket inside the engine, congestion control tied to the session, kill message, and constant-length padding are still missing. The classic profile does not sign the transcript.
+`Ldp1UdpTransport` is the UDP socket used by the MFT server, the CLI, and the DMZ gateway. Congestion control tied to the session, a kill message, and constant-length padding are still missing. The classic profile does not sign the transcript.

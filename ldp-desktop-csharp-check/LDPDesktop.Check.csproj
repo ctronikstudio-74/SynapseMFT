@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\ldp-desktop-csharp\Runtime\*.cs" />
+    <Compile Include="..\ldp-desktop-csharp\Models\MftModels.cs" />
+    <Compile Include="..\ldp-desktop-csharp\Domain\MftEngine.cs" />
+    <Compile Include="..\ldp-desktop-csharp\Domain\Scheduler.cs" />
+    <Compile Include="..\ldp-desktop-csharp\Domain\Governance.cs" />
+    <Compile Include="..\ldp-desktop-csharp\Domain\Templates.cs" />
+    <Compile Include="..\ldp-desktop-csharp\Domain\Assessment.cs" />
+    <Compile Include="..\ldp-desktop-csharp\Domain\Forensics.cs" />
+    <Compile Include="..\ldp-desktop-csharp\Domain\Registry.cs" />
+    <Compile Include="..\ldp-desktop-csharp\Domain\Backup.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": "./test/.compiled",
+    "rootDir": "./src/domain",
+    "declaration": false
+  },
+  "include": ["src/domain"]
+}

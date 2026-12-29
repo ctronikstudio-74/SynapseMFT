@@ -16,7 +16,7 @@ set(SOURCES
     src/api_server_main.cpp
 )
 
-# Aggiungi file LDP esistenti se disponibili
+# Add existing LDP files if available
 # Usa path assoluto o relativo corretto
 set(LDP_DIR "${CMAKE_SOURCE_DIR}/../ldp")
 if(EXISTS "${LDP_DIR}/LDPFileTransmitter.h")
@@ -46,7 +46,7 @@ endif()
 find_package(OpenSSL QUIET)
 find_package(Threads REQUIRED)
 
-# OpenSSL è opzionale - usa std::hash se non disponibile
+# OpenSSL is optional - use std::hash if it is not available
 if(OPENSSL_FOUND)
     add_definitions(-DUSE_OPENSSL)
     message(STATUS "OpenSSL found - using for hashing")
